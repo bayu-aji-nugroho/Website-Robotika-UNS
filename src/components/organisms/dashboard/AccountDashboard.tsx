@@ -27,6 +27,7 @@ import { InterviewSchedulePicker } from "@/src/components/organisms/interview/In
 import { WhatsAppGroupCard } from "@/src/components/organisms/dashboard/WhatsAppGroupCard";
 import { EventTicketsCard } from "@/src/components/organisms/dashboard/EventTicketsCard";
 import { MeetingHistoryCard } from "@/src/components/organisms/dashboard/MeetingHistoryCard";
+import { GradesCard } from "@/src/components/organisms/dashboard/GradesCard";
 import {
   DivisionSelectionCategory,
   GoogleAuthUser,
@@ -271,6 +272,9 @@ const RegistrationDetails: React.FC<{
 
       {/* Riwayat pertemuan (acara yang sudah lewat) */}
       {isSubmitted && <MeetingHistoryCard name={record.full_name || user.fullName} nim={record.nim} />}
+
+      {/* Nilai (tampil hanya bila admin mengaktifkan transparansi nilai) */}
+      {isSubmitted && <GradesCard />}
         </div>
 
         <div className="space-y-3 sm:space-y-4 min-w-0">
