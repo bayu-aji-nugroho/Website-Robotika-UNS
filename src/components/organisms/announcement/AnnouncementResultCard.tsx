@@ -18,12 +18,15 @@ import {
   LogIn,
   ExternalLink,
   FileQuestion,
+  MessageCircle,
 } from "lucide-react";
 import {
   ApplicantAnnouncementData,
   signInWithGoogle,
 } from "@/src/services";
 import { NonSsoLoginOption } from "@/src/components/molecules";
+
+const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/HgtxQfb8PkgGqEk9F4pZ8o?s=cl&p=i&iam=2";
 
 interface AnnouncementResultCardProps {
   isAuthenticated: boolean;
@@ -212,10 +215,24 @@ export const AnnouncementResultCard: React.FC<AnnouncementResultCardProps> = ({
           </p>
         </div>
 
+        {/* Khusus yang diterima: tombol besar gabung grup WhatsApp anggota */}
+        {data.status === "lolos" && (
+          <a
+            href={WHATSAPP_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full inline-flex items-center justify-center gap-3 px-6 py-4 sm:py-5 bg-[#15803D] hover:bg-[#166534] text-white text-sm sm:text-base font-bold rounded-xl transition-colors shadow-sm min-h-[56px]"
+          >
+            <MessageCircle className="w-6 h-6 shrink-0" />
+            <span>Gabung Grup WhatsApp Anggota Robotika</span>
+            <ExternalLink className="w-4 h-4 shrink-0" />
+          </a>
+        )}
+
         {/* Baris 4: Tombol aksi sesuai status */}
         {/* jika pertimbangan: [Kembali ke Beranda] dan [Refresh] */}
         {/* jika gagal: hanya [Kembali ke Beranda] */}
-        {/* jika diterima: [Kembali ke Beranda] dan [Gabung Grup] */}
+        {/* jika diterima: [Kembali ke Beranda] (tombol grup WA di atas) */}
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2 w-full">
           <Link
             href="/"
@@ -224,18 +241,6 @@ export const AnnouncementResultCard: React.FC<AnnouncementResultCardProps> = ({
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali ke Beranda</span>
           </Link>
-
-          {data.status === "lolos" && (
-            <a
-              href="https://chat.whatsapp.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 bg-[#B22234] hover:bg-[#8B0000] text-white text-xs font-semibold rounded-md transition-colors shadow-xs min-h-[44px]"
-            >
-              <span>Gabung Grup</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          )}
 
           {data.status === "belum_ditentukan" && (
             <button
