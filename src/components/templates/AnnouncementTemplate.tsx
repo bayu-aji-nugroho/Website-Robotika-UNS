@@ -48,10 +48,15 @@ export const AnnouncementTemplate: React.FC = () => {
   const applyData = useCallback((result: Awaited<ReturnType<typeof fetchAnnouncementPage>>) => {
     if (result) {
       setUser(result.user);
+      const open = isAnnouncementOpen(result.settings, result.fetchedAt);
+      const data = result.announcement.data;
       setAnnouncementAt(result.settings.announcement_at ?? null);
-      setIsOpen(isAnnouncementOpen(result.settings, result.fetchedAt));
+      setIsOpen(open);
       setIsAuthenticated(result.announcement.isAuthenticated);
-      setAnnouncementData(result.announcement.data);
+      // Setelah waktu pengumuman, yang masih pertimbangan / data belum lengkap dianggap tidak lolos
+      setAnnouncementData(
+        open && data?.status === "belum_ditentukan" ? { ...data, status: "tidak_lolos" } : data
+      );
     }
     setIsLoading(false);
   }, []);
