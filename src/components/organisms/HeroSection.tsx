@@ -8,8 +8,9 @@ fungsi [ Komponen hero section beranda yang menampilkan tagline utama, deskripsi
 "use client";
 
 import React, { useEffect } from "react";
-import Link from "next/link";
-import { ArrowRight, Play } from "lucide-react";
+// Sisa OPREC (dipakai tombol Daftar/Hasil Seleksi yang dikomentari):
+// import Link from "next/link";
+// import { ArrowRight, Play } from "lucide-react";
 import { Container, DrawnText, SkeletonReveal } from "../atoms";
 import { HeroVisual } from "../molecules";
 import { heroTitleRobotika, heroTitleUniversity } from "@/data/heroTitlePaths";
@@ -89,6 +90,7 @@ export const HeroSection: React.FC = () => {
               </div>
             </div>
 
+{/* Sisa OPREC: tombol Daftar Sekarang & Hasil Seleksi
             <div className="space-y-2.5 pt-1 motion-safe:animate-rise [animation-delay:200ms]">
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 <SkeletonReveal ready={ready} className="flex" skeletonClassName="rounded-sm">
@@ -111,6 +113,7 @@ export const HeroSection: React.FC = () => {
                 </SkeletonReveal>
               </div>
             </div>
+            */}
           </div>
 
           <div className="block lg:col-span-6 w-full pt-1 sm:pt-4 lg:pt-0 motion-safe:animate-rise [animation-delay:250ms]">

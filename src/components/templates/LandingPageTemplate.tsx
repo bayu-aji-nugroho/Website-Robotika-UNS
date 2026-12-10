@@ -9,7 +9,7 @@ import {
   AboutSection,
   DivisionSection,
   ContactFooter,
-  RegisterGuideButton,
+  // Sisa OPREC: RegisterGuideButton,
 } from "../organisms";
 
 export const LandingPageTemplate: React.FC = () => {
@@ -24,7 +24,7 @@ export const LandingPageTemplate: React.FC = () => {
             <DivisionSection />
           </main>
           <ContactFooter />
-          <RegisterGuideButton />
+          {/* Sisa OPREC: <RegisterGuideButton /> */}
         </div>
       </LandingRevealProvider>
     </MotionConfig>

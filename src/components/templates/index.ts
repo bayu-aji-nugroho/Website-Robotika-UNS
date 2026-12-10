@@ -5,3 +5,4 @@ export * from "./AnnouncementTemplate";
 export * from "./DashboardTemplate";
 
 
+export * from "./MemberPageTemplate";

@@ -5,3 +5,4 @@ export * from "./admin";
 export * from "./announcement";
 export * from "./interview";
 export * from "./notification";
+export * from "./member";

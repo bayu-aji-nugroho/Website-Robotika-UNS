@@ -26,7 +26,7 @@ import {
 } from "@/src/services";
 import { NonSsoLoginOption } from "@/src/components/molecules";
 
-const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/HgtxQfb8PkgGqEk9F4pZ8o?s=cl&p=i&iam=2";
+import { MEMBER_WA_GROUP_URL as WHATSAPP_GROUP_URL } from "@/data/registration";
 
 interface AnnouncementResultCardProps {
   isAuthenticated: boolean;

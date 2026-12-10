@@ -80,7 +80,12 @@ export const MeetingHistoryCard: React.FC<{ name?: string | null; nim?: string |
       {history.meetings.length === 0 ? (
         <p className="text-xs text-zinc-500 dark:text-zinc-400">Belum ada pertemuan yang berlangsung.</p>
       ) : (
-        <ul className="space-y-2">
+        // Daftar panjang digulir di dalam kartu agar halaman tidak memanjang
+        <ul
+          tabIndex={0}
+          aria-label="Daftar riwayat pertemuan"
+          className="space-y-2 max-h-80 overflow-y-auto overscroll-contain pr-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#B22234] rounded-lg"
+        >
           {history.meetings.map((m, i) => (
             <li
               key={`${m.at}-${i}`}

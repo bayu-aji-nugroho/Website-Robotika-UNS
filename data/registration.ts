@@ -224,3 +224,6 @@ export const ADMIN_WA_CONFIG: AdminWaConfig = {
     return msg ? `https://wa.me/${rawNum}?text=${encodeURIComponent(msg)}` : `https://wa.me/${rawNum}`;
   },
 };
+
+/** Grup WhatsApp anggota yang diterima (halaman Pengumuman & Dashboard Anggota) */
+export const MEMBER_WA_GROUP_URL = "https://chat.whatsapp.com/HgtxQfb8PkgGqEk9F4pZ8o?s=cl&p=i&iam=2";

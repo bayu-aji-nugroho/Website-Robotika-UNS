@@ -20,7 +20,7 @@ import {
 } from "@/src/services";
 
 export interface NonSsoLoginOptionProps {
-  /** Halaman tujuan setelah login (default /register) */
+  /** Halaman tujuan setelah login (default /dashboard) */
   redirectTo?: string;
   className?: string;
 }

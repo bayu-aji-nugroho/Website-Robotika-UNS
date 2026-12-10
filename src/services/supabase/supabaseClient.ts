@@ -48,7 +48,7 @@ if (typeof window !== "undefined") {
 // Lapis 2: sesi dengan email lain langsung dikeluarkan di sini + pesan ditampilkan.
 // Lapis 3: database menolak data pendaftaran dari email lain (trigger applicants).
 // Pengecualian: email non-SSO yang di-whitelist admin (akun SSO bermasalah) tetap diizinkan,
-// dicek ke database lewat RPC am_i_allowed_applicant.
+// dicek ke database lewat RPC am_i_website_user (juga meloloskan admin aktif).
 // ---------------------------------------------------------------------------
 export const ALLOWED_APPLICANT_EMAIL_DOMAIN = "student.uns.ac.id";
 
@@ -59,14 +59,14 @@ export function isAllowedApplicantEmail(email?: string | null): boolean {
 // Hasil cek whitelist per email (agar RPC tidak dipanggil berulang-ulang)
 const whitelistChecks = new Map<string, Promise<boolean>>();
 
-/** true bila email SSO, atau email non-SSO yang sudah di-whitelist admin. */
+/** true bila email SSO, email non-SSO yang di-whitelist admin, atau admin aktif (boleh memakai website anggota). */
 export async function isApplicantAccessAllowed(email?: string | null): Promise<boolean> {
   if (isAllowedApplicantEmail(email)) return true;
   const key = (email || "").trim().toLowerCase();
   if (!key) return false;
   let check = whitelistChecks.get(key);
   if (!check) {
-    check = Promise.resolve(supabase.rpc("am_i_allowed_applicant")).then(({ data, error }) => !error && data === true);
+    check = Promise.resolve(supabase.rpc("am_i_website_user")).then(({ data, error }) => !error && data === true);
     whitelistChecks.set(key, check);
   }
   return check;
@@ -232,7 +232,9 @@ export async function signInWithGoogle(
 
   let targetRedirect: string;
   if (!redirectTo) {
-    targetRedirect = `${origin}/register`;
+    // Sisa OPREC: dulu default ke halaman pendaftaran
+    // targetRedirect = `${origin}/register`;
+    targetRedirect = `${origin}/dashboard`;
   } else if (redirectTo.startsWith("http://") || redirectTo.startsWith("https://")) {
     targetRedirect = redirectTo;
   } else {

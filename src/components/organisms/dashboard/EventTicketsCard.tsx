@@ -41,6 +41,8 @@ export const EventTicketsCard: React.FC<{ name?: string | null; nim?: string | n
   const [qrToken, setQrToken] = useState<string | null>(null);
   const [tickets, setTickets] = useState<EventTicket[]>([]);
   const [showQr, setShowQr] = useState(false);
+  // Waktu "sekarang" ditetapkan sekali agar render tetap murni
+  const [now] = useState(() => Date.now());
 
   // Layar penuh: tutup dengan Esc, cegah layar redup/mati selama QR ditampilkan
   useEffect(() => {
@@ -66,17 +68,21 @@ export const EventTicketsCard: React.FC<{ name?: string | null; nim?: string | n
     supabase.rpc("get_my_attendance_qr").then(({ data }) => {
       if (active && typeof data === "string") setQrToken(data);
     });
-    supabase
-      .from("event_attendances")
-      .select("id, status, checked_in_at, division_events (title, event_date, location, is_active, divisions (name))")
-      .then(({ data }) => {
-        if (!active || !data) return;
-        setTickets(
-          (data as unknown as EventTicket[])
-            .filter((t) => t.division_events?.is_active)
-            .sort((a, b) => a.division_events!.event_date.localeCompare(b.division_events!.event_date))
-        );
-      });
+    // Saring milik sendiri: akun admin boleh membaca presensi semua orang lewat RLS
+    void (async () => {
+      const { data: applicantId } = await supabase.rpc("my_applicant_id");
+      if (!applicantId) return;
+      const { data } = await supabase
+        .from("event_attendances")
+        .select("id, status, checked_in_at, division_events (title, event_date, location, is_active, divisions (name))")
+        .eq("applicant_id", applicantId);
+      if (!active || !data) return;
+      setTickets(
+        (data as unknown as EventTicket[])
+          .filter((t) => t.division_events?.is_active)
+          .sort((a, b) => a.division_events!.event_date.localeCompare(b.division_events!.event_date))
+      );
+    })();
     return () => {
       active = false;
     };
@@ -150,7 +156,12 @@ export const EventTicketsCard: React.FC<{ name?: string | null; nim?: string | n
         {tickets.length === 0 ? (
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Belum ada acara untuk Anda.</p>
         ) : (
-          <ul className="space-y-2">
+          // Daftar panjang digulir di dalam kartu agar halaman tidak memanjang
+          <ul
+            tabIndex={0}
+            aria-label="Daftar acara divisi"
+            className="space-y-2 max-h-80 overflow-y-auto overscroll-contain pr-1 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[#B22234] rounded-lg"
+          >
             {tickets.map((t) => {
               const ev = t.division_events!;
               return (
@@ -186,7 +197,8 @@ export const EventTicketsCard: React.FC<{ name?: string | null; nim?: string | n
                     <span className="px-2 py-1 rounded-md bg-sky-50 dark:bg-sky-950/30 text-sky-700 dark:text-sky-400 font-semibold shrink-0">
                       Izin
                     </span>
-                  ) : t.status === "absent" ? (
+                  ) : t.status === "absent" || new Date(ev.event_date).getTime() < now ? (
+                    // Acara sudah lewat tanpa presensi dihitung Alpha (sama seperti tab Penilaian admin)
                     <span className="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-950/30 text-rose-700 dark:text-rose-400 font-semibold shrink-0">
                       Alpha
                     </span>

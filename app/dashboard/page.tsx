@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DashboardTemplate } from "@/src/components/templates";
+// Sisa OPREC: dashboard pendaftar (dinonaktifkan selama portal anggota dipakai)
+// import { DashboardTemplate } from "@/src/components/templates";
+import { MemberDashboardTemplate } from "@/src/components/templates";
 
 export const metadata: Metadata = {
-  title: "Dashboard Akun | Robotika Universitas Sebelas Maret",
-  description:
-    "Detail data pendaftaran calon anggota UKM Robotika Universitas Sebelas Maret.",
+  title: "Dashboard Anggota | Robotika Universitas Sebelas Maret",
+  description: "Dashboard anggota UKM Robotika Universitas Sebelas Maret: uang kas, jadwal, presensi, pengumuman, dan ruang sekre.",
 };
 
 export default function DashboardPage() {
   return (
     <Suspense fallback={null}>
-      <DashboardTemplate />
+      {/* <DashboardTemplate /> */}
+      <MemberDashboardTemplate />
     </Suspense>
   );
 }

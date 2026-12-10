@@ -1,59 +1,39 @@
 /*
 -----------------------------------------
-nama file: [ NavUserMenu.tsx ] 
-fungsi [ Komponen molekul menu avatar pengguna di Navbar dengan popover informasi profil, tautan dashboard akun, dan opsi logout. ]
+nama file: [ NavUserMenu.tsx ]
+fungsi [ Komponen molekul avatar pengguna di Navbar (hanya penanda akun, tanpa menu) beserta tombol logout yang langsung tampil di navbar. ]
 -----------------------------------------------
 */
 
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { GoogleAuthUser } from "@/src/services";
 
 export interface NavUserMenuProps {
   user: GoogleAuthUser;
   onLogout: () => void;
+  /** false = sembunyikan tombol logout (mis. menu HP sudah punya tombol Keluar) */
+  showLogout?: boolean;
 }
 
-export const NavUserMenu: React.FC<NavUserMenuProps> = ({ user, onLogout }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const [avatarError, setAvatarError] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setAvatarError(false);
-  }, [user.avatarUrl]);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [isOpen]);
-
+export const NavUserMenu: React.FC<NavUserMenuProps> = ({ user, onLogout, showLogout = true }) => {
+  // Simpan URL yang gagal dimuat agar foto baru (akun lain) dicoba lagi tanpa effect
+  const [failedAvatar, setFailedAvatar] = useState<string | null>(null);
   const initial = (user.fullName || user.email || "U").charAt(0).toUpperCase();
+  const label = [user.fullName, user.email].filter(Boolean).join(" · ") || "Akun pengguna";
 
   return (
-    <div className="relative inline-block" ref={menuRef}>
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="relative w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full overflow-hidden border border-zinc-200 dark:border-zinc-700 hover:ring-2 hover:ring-[#B22234]/30 focus:outline-none focus:ring-2 focus:ring-[#B22234] transition-all cursor-pointer flex items-center justify-center shrink-0 bg-[#B22234] text-white shadow-xs"
-        aria-label="Menu Akun Pengguna"
-        aria-expanded={isOpen}
+    <div className="inline-flex items-center gap-2">
+      <span
+        title={label}
+        aria-label={`Masuk sebagai ${label}`}
+        role="img"
+        className="relative w-8 h-8 sm:w-8.5 sm:h-8.5 rounded-full overflow-hidden border border-zinc-200 dark:border-zinc-700 flex items-center justify-center shrink-0 bg-[#B22234] text-white shadow-xs"
       >
-        {user.avatarUrl && !avatarError ? (
+        {user.avatarUrl && failedAvatar !== user.avatarUrl ? (
           <Image
             src={user.avatarUrl}
             alt=""
@@ -62,65 +42,23 @@ export const NavUserMenu: React.FC<NavUserMenuProps> = ({ user, onLogout }) => {
             sizes="34px"
             className="object-cover"
             referrerPolicy="no-referrer"
-            onError={() => setAvatarError(true)}
+            onError={() => setFailedAvatar(user.avatarUrl ?? null)}
           />
         ) : (
           <span className="text-xs font-bold leading-none select-none">{initial}</span>
         )}
-      </button>
+      </span>
 
-      {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-64 rounded-xl bg-white dark:bg-[#141518] border border-zinc-200/90 dark:border-zinc-800 shadow-xl p-3 z-50 text-left animate-in fade-in duration-150">
-          <div className="flex items-center gap-2.5 pb-2.5 border-b border-zinc-100 dark:border-zinc-800">
-            <div className="relative w-9 h-9 rounded-full overflow-hidden bg-[#B22234] text-white flex items-center justify-center shrink-0 text-xs font-bold">
-              {user.avatarUrl && !avatarError ? (
-                <Image
-                  src={user.avatarUrl}
-                  alt=""
-                  fill
-                  unoptimized
-                  sizes="36px"
-                  className="object-cover"
-                  referrerPolicy="no-referrer"
-                  onError={() => setAvatarError(true)}
-                />
-              ) : (
-                initial
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
-                {user.fullName || "Pengguna"}
-              </p>
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                {user.email || "email@uns.ac.id"}
-              </p>
-            </div>
-          </div>
-
-          <div className="pt-2 space-y-0.5">
-            <Link
-              href="/dashboard"
-              onClick={() => setIsOpen(false)}
-              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              <LayoutDashboard className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-              <span>Dashboard Akun</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={() => {
-                setIsOpen(false);
-                onLogout();
-              }}
-              className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50/70 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5 text-zinc-400 hover:text-red-600 dark:hover:text-red-400 transition-colors shrink-0" />
-              <span>Keluar (Logout)</span>
-            </button>
-          </div>
-        </div>
+      {showLogout && (
+        <button
+          type="button"
+          onClick={onLogout}
+          aria-label="Keluar (Logout)"
+          className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/50 bg-red-50/50 dark:bg-red-950/20 rounded-md hover:bg-red-100/60 dark:hover:bg-red-950/40 transition-colors cursor-pointer min-h-[32px]"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Keluar</span>
+        </button>
       )}
     </div>
   );

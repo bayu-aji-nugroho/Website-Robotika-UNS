@@ -13,7 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Container, ThemeToggle } from "../atoms";
 import { NavBrand, NavLinks, NavNotificationBell, NavUserMenu } from "../molecules";
 import { Menu, X, LogOut, LayoutDashboard, LogIn } from "lucide-react";
-import { OprecOpenBanner } from "./OprecOpenBanner";
+// Sisa OPREC: import { OprecOpenBanner } from "./OprecOpenBanner";
 import {
   GoogleAuthUser,
   getAuthenticatedUser,
@@ -98,7 +98,7 @@ export const Navbar: React.FC = () => {
       }`}
     >
       {/* Notifikasi OPREC dibuka, menempel tepat di bawah navbar */}
-      <OprecOpenBanner hidden={mobileMenuOpen} />
+      {/* Sisa OPREC: <OprecOpenBanner hidden={mobileMenuOpen} /> */}
       <Container size="lg">
         <div className="flex items-center justify-between">
           <NavBrand />
@@ -107,6 +107,7 @@ export const Navbar: React.FC = () => {
           <div className="hidden md:flex items-center gap-6">
             <NavLinks />
             <div className="flex items-center gap-2.5">
+{/* Sisa OPREC: tombol Hasil Seleksi & Daftar Sekarang
               <Link
                 href="/pengumuman"
                 className="px-3 py-1.5 text-xs font-semibold text-[#3f3f46] hover:text-[#18181b] dark:text-zinc-300 dark:hover:text-white transition-colors"
@@ -120,18 +121,30 @@ export const Navbar: React.FC = () => {
               >
                 Daftar Sekarang
               </Link>
+              */}
 
               {showLogin && (
                 <button
                   type="button"
                   onClick={handleLogin}
                   disabled={isLoggingIn}
-                  title="Masuk ke dashboard (khusus pendaftar yang sudah mengirim pendaftaran)"
+                  title="Masuk ke dashboard anggota"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#18181b] dark:text-zinc-200 border border-[#e4e4e7] dark:border-zinc-700 rounded-md hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   <span>{isLoggingIn ? "Menghubungkan..." : "Masuk"}</span>
                 </button>
+              )}
+
+              {/* Menu Dashboard anggota (merah) saat sudah login */}
+              {user && (
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-[#B22234] hover:bg-[#8B0000] dark:bg-[#C52233] dark:hover:bg-[#B22234] rounded-md transition-colors shadow-xs"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  <span>Dashboard</span>
+                </Link>
               )}
 
               {/* Lonceng notifikasi pengumuman dari admin */}
@@ -149,8 +162,9 @@ export const Navbar: React.FC = () => {
           {/* Mobile Right Controls */}
           <div className="flex items-center gap-2 md:hidden">
             {user && <NavNotificationBell key={user.id} />}
+            {/* Tombol Keluar di HP ada di menu ☰ */}
             {user && (
-              <NavUserMenu user={user} onLogout={handleLogout} />
+              <NavUserMenu user={user} onLogout={handleLogout} showLogout={false} />
             )}
             <ThemeToggle />
             <button
@@ -180,6 +194,7 @@ export const Navbar: React.FC = () => {
                 />
 
                 <div className="pt-3 border-t border-[#e4e4e7] dark:border-zinc-800 space-y-2">
+{/* Sisa OPREC: tombol Hasil Seleksi & Daftar Sekarang (menu HP)
                   <Link
                     href="/pengumuman"
                     onClick={() => setMobileMenuOpen(false)}
@@ -195,6 +210,7 @@ export const Navbar: React.FC = () => {
                   >
                     Daftar Sekarang
                   </Link>
+                  */}
 
                   {showLogin && (
                     <button
@@ -204,7 +220,7 @@ export const Navbar: React.FC = () => {
                       className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-[#18181b] dark:text-zinc-200 border border-[#e4e4e7] dark:border-zinc-800 rounded-md transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-60 cursor-pointer"
                     >
                       <LogIn className="w-3.5 h-3.5" />
-                      <span>{isLoggingIn ? "Menghubungkan..." : "Masuk (Sudah Mendaftar)"}</span>
+                      <span>{isLoggingIn ? "Menghubungkan..." : "Masuk Anggota"}</span>
                     </button>
                   )}
 
@@ -213,10 +229,10 @@ export const Navbar: React.FC = () => {
                     <Link
                       href="/dashboard"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-[#18181b] dark:text-zinc-200 border border-[#e4e4e7] dark:border-zinc-800 rounded-md transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800"
+                      className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-white bg-[#B22234] hover:bg-[#8B0000] dark:bg-[#C52233] dark:hover:bg-[#B22234] rounded-md transition-colors"
                     >
                       <LayoutDashboard className="w-3.5 h-3.5" />
-                      <span>Dashboard Akun</span>
+                      <span>Dashboard</span>
                     </Link>
                   )}
 
