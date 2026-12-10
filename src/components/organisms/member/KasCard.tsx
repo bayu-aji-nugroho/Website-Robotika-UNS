@@ -12,7 +12,7 @@ import { Check, Wallet, X } from "lucide-react";
 import { DuesSummary, getMyDues } from "@/src/services";
 import { CARD_CLASS, CardHeader, formatMonth, formatRupiah } from "./memberUi";
 
-/** applicantId null = akun admin tanpa data anggota: tampilkan keterangan, bukan status pribadi */
+/** applicantId null = akun tanpa data pendaftaran (mis. admin): kartu dibiarkan kosong */
 export const KasCard: React.FC<{ applicantId: string | null }> = ({ applicantId }) => {
   const [dues, setDues] = useState<DuesSummary | null | undefined>(undefined);
 
@@ -27,14 +27,7 @@ export const KasCard: React.FC<{ applicantId: string | null }> = ({ applicantId 
   if (!applicantId) {
     return (
       <section className={`${CARD_CLASS} space-y-3`}>
-        <CardHeader
-          icon={<Wallet className="w-5 h-5" />}
-          title="Uang Kas"
-          subtitle="Anda masuk sebagai admin tanpa data keanggotaan, jadi tidak ada tagihan kas pribadi. Anggota melihat status lunas/belum per bulan di kartu ini."
-        />
-        <p className="text-xs text-zinc-500 dark:text-zinc-400">
-          Nominal, bulan awal, dan pembayaran tiap anggota diatur bendahara di dashboard admin → menu Uang Kas.
-        </p>
+        <CardHeader icon={<Wallet className="w-5 h-5" />} title="Uang Kas" subtitle="Belum ada data uang kas." />
       </section>
     );
   }

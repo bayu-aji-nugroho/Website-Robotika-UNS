@@ -80,10 +80,11 @@ export const Navbar: React.FC = () => {
     setUser(null);
   };
 
-  // Saat pendaftaran ditutup hanya akun yang sudah mengirim pendaftaran yang diterima (dicek global)
+  // Pemilih akun tidak dibatasi domain SSO agar admin (email non-SSO) juga bisa masuk;
+  // akun yang tidak berhak tetap dikeluarkan oleh gerbang login global & pesannya tampil di /dashboard
   const handleLogin = async () => {
     setIsLoggingIn(true);
-    const { error } = await signInWithGoogle("/dashboard");
+    const { error } = await signInWithGoogle("/dashboard", { nonSso: true });
     if (error) setIsLoggingIn(false);
   };
 

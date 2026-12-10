@@ -40,13 +40,13 @@ export const MemberDashboard: React.FC<{ user: GoogleAuthUser; profile: MemberPr
   // Nama depan saja agar sapaan terasa akrab (tanda seperti "[UJI]" dilewati)
   const firstName = (name || "").replace(/^\[[^\]]*\]\s*/, "").split(/\s+/)[0] || "Anggota";
 
-  // Admin tanpa data anggota tidak punya presensi & data diri
+  // Semua akun (termasuk admin tanpa data pendaftaran) melihat tab yang sama; data yang tidak ada dibiarkan kosong
   const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
     { key: "pengumuman", label: "Pengumuman", icon: <Megaphone className="w-4 h-4" /> },
-    ...(isApplicantMember ? [{ key: "presensi" as const, label: "Presensi & Jadwal", icon: <QrCode className="w-4 h-4" /> }] : []),
+    { key: "presensi", label: "Presensi & Jadwal", icon: <QrCode className="w-4 h-4" /> },
     { key: "kas", label: "Uang Kas", icon: <Wallet className="w-4 h-4" /> },
     { key: "ruang", label: "Ruang & Peminjaman", icon: <DoorOpen className="w-4 h-4" /> },
-    ...(isApplicantMember ? [{ key: "profil" as const, label: "Data Diri", icon: <UserRound className="w-4 h-4" /> }] : []),
+    { key: "profil", label: "Data Diri", icon: <UserRound className="w-4 h-4" /> },
   ];
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
@@ -105,7 +105,13 @@ export const MemberDashboard: React.FC<{ user: GoogleAuthUser; profile: MemberPr
       <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="space-y-3 sm:space-y-4">
         {tab === "pengumuman" && <AnnouncementListCard />}
 
-        {tab === "presensi" && (
+        {tab === "presensi" && !isApplicantMember && (
+          <section className={CARD_CLASS}>
+            <CardHeader icon={<QrCode className="w-5 h-5" />} title="Presensi & Jadwal" subtitle="Belum ada data presensi." />
+          </section>
+        )}
+
+        {tab === "presensi" && isApplicantMember && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 items-start">
             <div className="space-y-3 sm:space-y-4 min-w-0">
               {/* Jadwal acara + QR presensi (absensi) */}
@@ -138,6 +144,7 @@ export const MemberDashboard: React.FC<{ user: GoogleAuthUser; profile: MemberPr
           </div>
         )}
 
+        {/* Tanpa data pendaftaran (mis. admin), isian tampil "-" */}
         {tab === "profil" && <MemberProfileCard division={profile.division} />}
       </div>
     </div>
