@@ -26,11 +26,11 @@ export const ClosedLoginNotice: React.FC = () => {
         <div className="flex-1 space-y-1 text-xs sm:text-sm leading-relaxed">
           <p className="font-semibold">Tidak dapat login</p>
           <p>
-            Akun <span className="font-semibold break-all">{email}</span> tidak terdaftar sebagai anggota UKM Robotika
-            UNS. Website ini khusus anggota dan admin.
+            Akun <span className="font-semibold break-all">{email}</span> tidak terdaftar sebagai pendaftar maupun
+            anggota UKM Robotika UNS.
           </p>
           <p className="text-amber-800/80 dark:text-amber-300/80">
-            Sudah diterima sebagai anggota? Pastikan memakai akun SSO yang sama saat mendaftar.
+            Pernah mendaftar OPREC? Pastikan memakai akun SSO yang sama saat mendaftar.
           </p>
           {/* Sisa OPREC (pesan lama saat pendaftaran ditutup):
           <p>

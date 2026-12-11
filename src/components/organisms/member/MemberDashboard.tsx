@@ -9,7 +9,7 @@ fungsi [ Dashboard anggota UKM (juga dipakai admin), gabungan dashboard pendafta
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, DoorOpen, Megaphone, Package, QrCode, UserRound, Wallet } from "lucide-react";
+import { ArrowRight, ClipboardCheck, DoorOpen, Megaphone, Package, QrCode, UserRound, Wallet } from "lucide-react";
 import { GoogleAuthUser, MemberProfile } from "@/src/services";
 import { EventTicketsCard } from "../dashboard/EventTicketsCard";
 import { MeetingHistoryCard } from "../dashboard/MeetingHistoryCard";
@@ -20,7 +20,7 @@ import { AnnouncementListCard } from "./AnnouncementListCard";
 import { RoomScheduleCard } from "./RoomScheduleCard";
 import { CARD_CLASS, CardHeader, PRIMARY_BUTTON_CLASS } from "./memberUi";
 
-type TabKey = "pengumuman" | "presensi" | "kas" | "ruang" | "profil";
+type TabKey = "pengumuman" | "presensi" | "nilai" | "kas" | "ruang" | "profil";
 
 /** Sapaan menurut jam WIB */
 function greetingFor(date: Date): { hello: string; line: string } {
@@ -40,14 +40,17 @@ export const MemberDashboard: React.FC<{ user: GoogleAuthUser; profile: MemberPr
   // Nama depan saja agar sapaan terasa akrab (tanda seperti "[UJI]" dilewati)
   const firstName = (name || "").replace(/^\[[^\]]*\]\s*/, "").split(/\s+/)[0] || "Anggota";
 
-  // Semua akun (termasuk admin tanpa data pendaftaran) melihat tab yang sama; data yang tidak ada dibiarkan kosong
-  const tabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
+  // Anggota & admin melihat semua tab (data yang tidak ada dibiarkan kosong);
+  // pendaftar non-anggota hanya Pengumuman, Data Diri, dan Nilai
+  const allTabs: { key: TabKey; label: string; icon: React.ReactNode }[] = [
     { key: "pengumuman", label: "Pengumuman", icon: <Megaphone className="w-4 h-4" /> },
     { key: "presensi", label: "Presensi & Jadwal", icon: <QrCode className="w-4 h-4" /> },
+    { key: "nilai", label: "Nilai", icon: <ClipboardCheck className="w-4 h-4" /> },
     { key: "kas", label: "Uang Kas", icon: <Wallet className="w-4 h-4" /> },
     { key: "ruang", label: "Ruang & Peminjaman", icon: <DoorOpen className="w-4 h-4" /> },
     { key: "profil", label: "Data Diri", icon: <UserRound className="w-4 h-4" /> },
   ];
+  const tabs = profile.is_member ? allTabs : allTabs.filter((t) => ["pengumuman", "profil", "nilai"].includes(t.key));
 
   const onTabKey = (e: React.KeyboardEvent, i: number) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -60,7 +63,7 @@ export const MemberDashboard: React.FC<{ user: GoogleAuthUser; profile: MemberPr
     <div className="space-y-3 sm:space-y-4">
       <div className={CARD_CLASS}>
         <p className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400">
-          Dashboard Anggota
+          {profile.is_member ? "Dashboard Anggota" : "Dashboard Pendaftar"}
         </p>
         <h2 className="text-lg sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight mt-1 break-words">
           {greeting.hello}, <span className="text-[#B22234] dark:text-[#ff6b7d]">{firstName}</span>
@@ -119,11 +122,12 @@ export const MemberDashboard: React.FC<{ user: GoogleAuthUser; profile: MemberPr
             </div>
             <div className="space-y-3 sm:space-y-4 min-w-0">
               <MeetingHistoryCard name={name} nim={profile.nim} />
-              {/* Nilai (tampil hanya bila admin mengaktifkan transparansi nilai) */}
-              <GradesCard />
             </div>
           </div>
         )}
+
+        {/* Nilai (terisi hanya bila admin mengaktifkan transparansi nilai) */}
+        {tab === "nilai" && <GradesCard emptyText="Nilai belum dibuka oleh admin." />}
 
         {tab === "kas" && <KasCard applicantId={isApplicantMember ? profile.applicant_id : null} />}
 
@@ -145,7 +149,7 @@ export const MemberDashboard: React.FC<{ user: GoogleAuthUser; profile: MemberPr
         )}
 
         {/* Tanpa data pendaftaran (mis. admin), isian tampil "-" */}
-        {tab === "profil" && <MemberProfileCard division={profile.division} />}
+        {tab === "profil" && <MemberProfileCard division={profile.division} showGroup={profile.is_member} />}
       </div>
     </div>
   );

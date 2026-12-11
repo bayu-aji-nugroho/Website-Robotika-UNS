@@ -31,6 +31,8 @@ interface MemberPageTemplateProps {
   path: string;
   backHref?: string;
   backLabel?: string;
+  /** false = pendaftar non-anggota juga boleh membuka (isi dibatasi oleh halaman itu sendiri) */
+  membersOnly?: boolean;
   children: (ctx: { user: GoogleAuthUser; profile: MemberProfile }) => React.ReactNode;
 }
 
@@ -53,6 +55,7 @@ export const MemberPageTemplate: React.FC<MemberPageTemplateProps> = ({
   path,
   backHref = "/",
   backLabel = "Kembali ke Beranda",
+  membersOnly = true,
   children,
 }) => {
   const [user, setUser] = useState<GoogleAuthUser | null>(null);
@@ -126,7 +129,7 @@ export const MemberPageTemplate: React.FC<MemberPageTemplateProps> = ({
         <NonSsoLoginOption redirectTo={path} />
       </Notice>
     );
-  } else if (!profile?.is_member) {
+  } else if (!profile?.is_member && (membersOnly || !profile?.applicant_id)) {
     content = (
       <Notice
         icon={<ShieldAlert className="w-12 h-12 text-amber-600 dark:text-amber-400" />}
@@ -135,7 +138,7 @@ export const MemberPageTemplate: React.FC<MemberPageTemplateProps> = ({
       />
     );
   } else {
-    content = children({ user, profile });
+    content = children({ user, profile: profile! });
   }
 
   return (
@@ -166,7 +169,7 @@ export const MemberPageTemplate: React.FC<MemberPageTemplateProps> = ({
 };
 
 export const MemberDashboardTemplate: React.FC = () => (
-  <MemberPageTemplate title="Dashboard Anggota Robotika UNS" path="/dashboard">
+  <MemberPageTemplate title="Dashboard Anggota Robotika UNS" path="/dashboard" membersOnly={false}>
     {({ user, profile }) => <MemberDashboard user={user} profile={profile} />}
   </MemberPageTemplate>
 );

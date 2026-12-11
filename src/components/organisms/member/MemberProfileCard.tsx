@@ -21,7 +21,7 @@ const Item: React.FC<{ label: string; value?: string | null; mono?: boolean }> =
   </div>
 );
 
-export const MemberProfileCard: React.FC<{ division: string | null }> = ({ division }) => {
+export const MemberProfileCard: React.FC<{ division: string | null; showGroup?: boolean }> = ({ division, showGroup = true }) => {
   const [record, setRecord] = useState<SupabaseRegistrationRecord | null>(null);
 
   useEffect(() => {
@@ -34,7 +34,7 @@ export const MemberProfileCard: React.FC<{ division: string | null }> = ({ divis
 
   return (
     <section className={`${CARD_CLASS} space-y-4`}>
-      <CardHeader icon={<UserRound className="w-5 h-5" />} title="Data Diri Anggota" />
+      <CardHeader icon={<UserRound className="w-5 h-5" />} title={showGroup ? "Data Diri Anggota" : "Data Diri"} />
       <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 text-xs sm:text-sm">
         <Item label="Nama Lengkap" value={record?.full_name} />
         <Item label="NIM" value={record?.nim} mono />
@@ -44,6 +44,7 @@ export const MemberProfileCard: React.FC<{ division: string | null }> = ({ divis
         <Item label="Nomor WhatsApp" value={record?.whatsapp} mono />
         <Item label="Divisi" value={division} />
       </dl>
+      {showGroup && (
       <a
         href={MEMBER_WA_GROUP_URL}
         target="_blank"
@@ -54,6 +55,7 @@ export const MemberProfileCard: React.FC<{ division: string | null }> = ({ divis
         <span>Grup WhatsApp Anggota Robotika</span>
         <ExternalLink className="w-3.5 h-3.5" />
       </a>
+      )}
     </section>
   );
 };

@@ -17,20 +17,30 @@ interface Grades {
 }
 
 /** Nilai calon anggota; RPC mengembalikan null selama transparansi nilai belum diaktifkan admin. */
-export const GradesCard: React.FC = () => {
+export const GradesCard: React.FC<{ emptyText?: string }> = ({ emptyText }) => {
   const [grades, setGrades] = useState<Grades | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     let active = true;
     supabase.rpc("get_my_grades").then(({ data }) => {
-      if (active && data) setGrades(data as Grades);
+      if (!active) return;
+      if (data) setGrades(data as Grades);
+      setLoaded(true);
     });
     return () => {
       active = false;
     };
   }, []);
 
-  if (!grades) return null;
+  if (!grades) {
+    return emptyText && loaded ? (
+      <div className="bg-white dark:bg-[#18191e] border border-[#e4e4e7] dark:border-zinc-800 rounded-xl shadow-xs p-4 sm:p-6">
+        <p className="text-sm font-bold text-zinc-900 dark:text-zinc-100">Nilai Penilaian</p>
+        <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-1">{emptyText}</p>
+      </div>
+    ) : null;
+  }
 
   const scores = grades.items.map((i) => i.score).filter((s): s is number => typeof s === "number");
   const avg = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
