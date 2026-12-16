@@ -23,6 +23,8 @@ export const LoanRequestPanel: React.FC<{ requesterName: string }> = ({ requeste
   const [seUrl, setSeUrl] = useState<string | null>(null);
   const [loans, setLoans] = useState<LoanRequest[]>([]);
   const [kind, setKind] = useState<LoanKind>("ruang");
+  // Nama peminjam bisa diubah (mis. atas nama tim/divisi); default nama akun
+  const [borrower, setBorrower] = useState(requesterName);
   const [item, setItem] = useState("");
   const [startAt, setStartAt] = useState("");
   const [endAt, setEndAt] = useState("");
@@ -47,10 +49,11 @@ export const LoanRequestPanel: React.FC<{ requesterName: string }> = ({ requeste
     if (!startAt || !endAt || end <= start) return setMessage({ ok: false, text: "Waktu selesai harus setelah waktu mulai." });
     if (start < new Date()) return setMessage({ ok: false, text: "Waktu mulai tidak boleh di masa lalu." });
     if (kind === "barang" && item.trim().length < 2) return setMessage({ ok: false, text: "Isi nama barang yang dipinjam." });
+    if (borrower.trim().length < 2) return setMessage({ ok: false, text: "Isi nama peminjam." });
     if (purpose.trim().length < 3) return setMessage({ ok: false, text: "Isi keperluan peminjaman." });
     setSaving(true);
     const err = await createLoanRequest({
-      requesterName,
+      requesterName: borrower,
       kind,
       item,
       startAt: start.toISOString(),
@@ -108,6 +111,17 @@ export const LoanRequestPanel: React.FC<{ requesterName: string }> = ({ requeste
               ))}
             </div>
           </fieldset>
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Nama peminjam</span>
+            <input
+              value={borrower}
+              onChange={(e) => setBorrower(e.target.value)}
+              maxLength={120}
+              required
+              placeholder="Nama lengkap atau nama tim/divisi"
+              className={INPUT_CLASS}
+            />
+          </label>
           {kind === "barang" && (
             <label className="block space-y-1.5">
               <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Nama barang & jumlah</span>
@@ -116,11 +130,11 @@ export const LoanRequestPanel: React.FC<{ requesterName: string }> = ({ requeste
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Mulai</span>
+              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Waktu mulai</span>
               <input type="datetime-local" value={startAt} onChange={(e) => setStartAt(e.target.value)} required className={INPUT_CLASS} />
             </label>
             <label className="block space-y-1.5">
-              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Selesai</span>
+              <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Waktu selesai (hingga)</span>
               <input type="datetime-local" value={endAt} onChange={(e) => setEndAt(e.target.value)} required className={INPUT_CLASS} />
             </label>
           </div>
@@ -161,7 +175,8 @@ export const LoanRequestPanel: React.FC<{ requesterName: string }> = ({ requeste
                   </span>
                 </div>
                 <p className="text-zinc-600 dark:text-zinc-400">
-                  {formatDateTime(l.start_at)} – {formatDateTime(l.end_at)}
+                  <span className="font-semibold">Mulai</span> {formatDateTime(l.start_at)} <span className="font-semibold">hingga</span>{" "}
+                  {formatDateTime(l.end_at)}
                 </p>
                 <p className="text-zinc-600 dark:text-zinc-400">{l.purpose}</p>
                 {l.admin_note && <p className="text-zinc-500 italic">Catatan admin: {l.admin_note}</p>}
