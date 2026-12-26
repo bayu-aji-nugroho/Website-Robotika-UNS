@@ -63,7 +63,8 @@ export const MemberDashboard: React.FC<{ user: GoogleAuthUser; profile: MemberPr
     <div className="space-y-3 sm:space-y-4">
       <div className={CARD_CLASS}>
         <p className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase text-zinc-500 dark:text-zinc-400">
-          {profile.is_member ? "Dashboard Anggota" : "Dashboard Pendaftar"}
+          {/* Admin tanpa data pendaftaran / anggota / pendaftar non-anggota */}
+          {profile.is_admin && !isApplicantMember ? "Dashboard Admin" : profile.is_member ? "Dashboard Anggota" : "Dashboard Pendaftar"}
         </p>
         <h2 className="text-lg sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 tracking-tight mt-1 break-words">
           {greeting.hello}, <span className="text-[#B22234] dark:text-[#ff6b7d]">{firstName}</span>

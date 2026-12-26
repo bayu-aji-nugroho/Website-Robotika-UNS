@@ -120,8 +120,8 @@ async function rejectNonSsoSession(email: string) {
 }
 
 // ---------------------------------------------------------------------------
-// Saat OPREC ditutup, hanya akun yang sudah mengirim pendaftaran (dokumen lengkap)
-// yang boleh login; akun draft / belum mendaftar langsung dikeluarkan.
+// Saat OPREC ditutup, hanya anggota diterima & admin aktif (whitelist admin) yang boleh login;
+// pendaftar yang belum/tidak lolos dan akun lain langsung dikeluarkan.
 // Dicek di database lewat RPC am_i_login_allowed (otomatis bebas lagi saat OPREC dibuka).
 // ---------------------------------------------------------------------------
 const loginAllowedChecks = new Map<string, Promise<boolean>>();

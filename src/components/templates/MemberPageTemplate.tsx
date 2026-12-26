@@ -11,7 +11,8 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Loader2, LogIn, ShieldAlert } from "lucide-react";
 import { Container, ThemeToggle } from "../atoms";
-import { NavUserMenu, NonSsoLoginOption } from "../molecules";
+import { NavUserMenu } from "../molecules";
+// Sisa OPREC: import { NonSsoLoginOption } from "../molecules";
 import {
   GoogleAuthUser,
   MemberProfile,
@@ -112,13 +113,14 @@ export const MemberPageTemplate: React.FC<MemberPageTemplateProps> = ({
       <Notice
         icon={<LogIn className="w-12 h-12 text-zinc-700 dark:text-zinc-300" />}
         title="Masuk sebagai Anggota"
-        message="Anggota masuk dengan email SSO @student.uns.ac.id. Admin/pengurus yang memakai email lain pilih “Masuk dengan akun email biasa”."
+        message="Masuk dengan akun Google yang dipakai saat mendaftar OPREC (SSO maupun Gmail). Akun yang belum pernah mendaftar tidak dapat masuk."
       >
         <button
           type="button"
           onClick={() => {
             setLoggingIn(true);
-            void signInWithGoogle(path);
+            // Pemilih akun bebas (SSO/Gmail); yang tidak pernah mendaftar ditolak gerbang login global
+            void signInWithGoogle(path, { nonSso: true });
           }}
           disabled={loggingIn}
           className={PRIMARY_BUTTON_CLASS}
@@ -126,7 +128,9 @@ export const MemberPageTemplate: React.FC<MemberPageTemplateProps> = ({
           <LogIn className="w-4 h-4" />
           <span>{loggingIn ? "Menghubungkan..." : "Masuk dengan Google"}</span>
         </button>
+        {/* Sisa OPREC: tautan khusus akun non-SSO (sekarang tombol di atas sudah bebas memilih akun)
         <NonSsoLoginOption redirectTo={path} />
+        */}
       </Notice>
     );
   } else if (!profile?.is_member && (membersOnly || !profile?.applicant_id)) {

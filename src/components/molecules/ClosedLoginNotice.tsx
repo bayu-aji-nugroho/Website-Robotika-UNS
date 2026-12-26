@@ -1,7 +1,7 @@
 /*
 -----------------------------------------
 nama file: [ ClosedLoginNotice.tsx ]
-fungsi [ Notifikasi melayang saat login ditolak karena akun bukan anggota UKM / admin (website khusus anggota selama OPREC ditutup) ]
+fungsi [ Notifikasi melayang "Error 1103-U23" saat login ditolak karena akun bukan anggota, admin, atau email whitelist (selama OPREC ditutup) ]
 -----------------------------------------------
 */
 
@@ -24,13 +24,10 @@ export const ClosedLoginNotice: React.FC = () => {
       >
         <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0" />
         <div className="flex-1 space-y-1 text-xs sm:text-sm leading-relaxed">
-          <p className="font-semibold">Tidak dapat login</p>
-          <p>
-            Akun <span className="font-semibold break-all">{email}</span> tidak terdaftar sebagai pendaftar maupun
-            anggota UKM Robotika UNS.
-          </p>
-          <p className="text-amber-800/80 dark:text-amber-300/80">
-            Pernah mendaftar OPREC? Pastikan memakai akun SSO yang sama saat mendaftar.
+          {/* Kode error custom untuk akun di luar anggota, admin & email whitelist */}
+          <p className="font-mono text-base font-bold tracking-wide">Error 1103-U23</p>
+          <p className="font-mono text-[11px] italic text-amber-800/80 dark:text-amber-300/80">
+            if you see this, please contact admin.
           </p>
           {/* Sisa OPREC (pesan lama saat pendaftaran ditutup):
           <p>

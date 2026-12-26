@@ -25,7 +25,6 @@ import { Skeleton } from "@/src/components/atoms";
 import { NonSsoLoginOption } from "@/src/components/molecules";
 import { InterviewSchedulePicker } from "@/src/components/organisms/interview/InterviewSchedulePicker";
 import { WhatsAppGroupCard } from "@/src/components/organisms/dashboard/WhatsAppGroupCard";
-import { EventTicketsCard } from "@/src/components/organisms/dashboard/EventTicketsCard";
 import { MeetingHistoryCard } from "@/src/components/organisms/dashboard/MeetingHistoryCard";
 import { GradesCard } from "@/src/components/organisms/dashboard/GradesCard";
 import {
@@ -267,8 +266,7 @@ const RegistrationDetails: React.FC<{
       {/* Laptop: 2 kolom (presensi & jadwal | data & wawancara); HP: urutan tetap bertumpuk */}
       <div className={isSubmitted ? "grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 items-start" : ""}>
         <div className="space-y-3 sm:space-y-4 min-w-0">
-      {/* QR presensi pribadi (satu untuk semua acara) + daftar acara divisi */}
-      {isSubmitted && <EventTicketsCard name={record.full_name || user.fullName} nim={record.nim} />}
+      {/* QR presensi & acara divisi hanya untuk anggota diterima (MemberDashboard), bukan pendaftar */}
 
       {/* Riwayat pertemuan (acara yang sudah lewat) */}
       {isSubmitted && <MeetingHistoryCard name={record.full_name || user.fullName} nim={record.nim} />}

@@ -9,7 +9,7 @@ fungsi [ Kartu QR presensi di Dashboard Akun: satu QR tetap milik peserta (dipin
 
 import React, { useEffect, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
-import { CalendarCheck, CheckCircle2, MapPin, QrCode, X } from "lucide-react";
+import { CalendarCheck, CheckCircle2, Loader2, MapPin, QrCode, X } from "lucide-react";
 import { supabase } from "@/src/services";
 
 interface EventTicket {
@@ -17,7 +17,10 @@ interface EventTicket {
   status: "pending" | "present" | "late" | "excused" | "absent";
   checked_in_at: string | null;
   division_events: {
+    id: string;
     title: string;
+    checkin_mode: "display_qr" | "dashboard";
+    end_date: string | null;
     event_date: string;
     location: string | null;
     is_active: boolean;
@@ -41,6 +44,24 @@ export const EventTicketsCard: React.FC<{ name?: string | null; nim?: string | n
   const [qrToken, setQrToken] = useState<string | null>(null);
   const [tickets, setTickets] = useState<EventTicket[]>([]);
   const [showQr, setShowQr] = useState(false);
+  const [checkingIn, setCheckingIn] = useState<string | null>(null);
+  const [checkinMessage, setCheckinMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Acara bermode "Tampil di Dashboard": absen dengan tombol (jendela waktu dijaga database)
+  const checkIn = async (t: EventTicket) => {
+    if (!t.division_events || checkingIn) return;
+    setCheckingIn(t.id);
+    setCheckinMessage(null);
+    const { data, error } = await supabase.rpc("dashboard_check_in_event", { p_event_id: t.division_events.id });
+    setCheckingIn(null);
+    const res = (data || {}) as { ok?: boolean; status?: EventTicket["status"]; message?: string };
+    if (error || !res.ok) {
+      setCheckinMessage({ ok: false, text: error?.message || res.message || "Absen gagal. Coba lagi." });
+      return;
+    }
+    setTickets((prev) => prev.map((x) => (x.id === t.id ? { ...x, status: res.status || "present" } : x)));
+    setCheckinMessage({ ok: true, text: res.message || "Absen tercatat." });
+  };
   // Waktu "sekarang" ditetapkan sekali agar render tetap murni
   const [now] = useState(() => Date.now());
 
@@ -74,7 +95,7 @@ export const EventTicketsCard: React.FC<{ name?: string | null; nim?: string | n
       if (!applicantId) return;
       const { data } = await supabase
         .from("event_attendances")
-        .select("id, status, checked_in_at, division_events (title, event_date, location, is_active, divisions (name))")
+        .select("id, status, checked_in_at, division_events (id, title, checkin_mode, event_date, end_date, location, is_active, divisions (name))")
         .eq("applicant_id", applicantId);
       if (!active || !data) return;
       setTickets(
@@ -153,7 +174,12 @@ export const EventTicketsCard: React.FC<{ name?: string | null; nim?: string | n
           <CalendarCheck className="w-3.5 h-3.5" />
           Acara Divisi
         </p>
-        {tickets.length === 0 ? (
+        {checkinMessage && (
+          <p role="status" className={`text-xs font-medium ${checkinMessage.ok ? "text-emerald-700 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"}`}>
+            {checkinMessage.text}
+          </p>
+        )}
+                {tickets.length === 0 ? (
           <p className="text-xs text-zinc-500 dark:text-zinc-400">Belum ada acara untuk Anda.</p>
         ) : (
           // Daftar panjang digulir di dalam kartu agar halaman tidak memanjang
@@ -184,7 +210,20 @@ export const EventTicketsCard: React.FC<{ name?: string | null; nim?: string | n
                       </p>
                     )}
                   </div>
-                  {t.status === "present" ? (
+                  {ev.checkin_mode === "dashboard" &&
+                  t.status === "pending" &&
+                  now >= new Date(ev.event_date).getTime() - 30 * 60_000 &&
+                  now <= (ev.end_date ? new Date(ev.end_date).getTime() : new Date(ev.event_date).getTime() + 3 * 3_600_000) ? (
+                    <button
+                      type="button"
+                      onClick={() => checkIn(t)}
+                      disabled={checkingIn === t.id}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#B22234] hover:bg-[#8B0000] text-white font-semibold shrink-0 cursor-pointer disabled:opacity-60 min-h-[36px]"
+                    >
+                      {checkingIn === t.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5" />}
+                      Absen Sekarang
+                    </button>
+                  ) : t.status === "present" ? (
                     <span className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-400 font-semibold shrink-0">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Hadir
