@@ -1,14 +1,16 @@
 /*
 -----------------------------------------
 nama file: [ ClosedLoginNotice.tsx ]
-fungsi [ Notifikasi melayang "Error 1103-U23" saat login ditolak karena akun bukan anggota, admin, atau email whitelist (selama OPREC ditutup) ]
+fungsi [ Layar penuh "Error 1103-U23" (gaya halaman 404) saat login ditolak karena akun bukan anggota, admin, atau email whitelist (selama OPREC ditutup) ]
 -----------------------------------------------
 */
 
 "use client";
 
 import React, { useSyncExternalStore } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import Link from "next/link";
+import { Home } from "lucide-react";
+import { Container } from "@/src/components/atoms";
 import { clearClosedRejection, getClosedRejectedEmail, subscribeClosedRejection } from "@/src/services";
 
 export const ClosedLoginNotice: React.FC = () => {
@@ -17,34 +19,30 @@ export const ClosedLoginNotice: React.FC = () => {
   if (!email) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-4 z-[60] px-4 flex justify-center pointer-events-none print:hidden">
-      <div
-        role="alert"
-        className="pointer-events-auto w-full max-w-md flex items-start gap-3 p-4 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-[#2a2110] text-amber-900 dark:text-amber-200 shadow-lg"
-      >
-        <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0" />
-        <div className="flex-1 space-y-1 text-xs sm:text-sm leading-relaxed">
-          {/* Kode error custom untuk akun di luar anggota, admin & email whitelist */}
-          <p className="font-mono text-base font-bold tracking-wide">Error 1103-U23</p>
-          <p className="font-mono text-[11px] italic text-amber-800/80 dark:text-amber-300/80">
+    <div
+      role="alert"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-[#f7fafd] dark:bg-[#121316] text-[#102e4a] dark:text-[#f4f4f5] print:hidden"
+    >
+      <Container size="md">
+        <div className="max-w-md mx-auto text-center space-y-5 sm:space-y-6">
+          <h1 className="font-mono text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
+            Error 1103-U23
+          </h1>
+          <p className="font-mono text-sm sm:text-base italic text-zinc-600 dark:text-zinc-400">
             if you see this, please contact admin.
           </p>
-          {/* Sisa OPREC (pesan lama saat pendaftaran ditutup):
-          <p>
-            Pendaftaran sudah ditutup. Akun <span className="font-semibold break-all">{email}</span> belum
-            menyelesaikan pendaftaran, jadi tidak dapat masuk.
-          </p>
-          */}
+          <div className="pt-2">
+            <Link
+              href="/"
+              onClick={clearClosedRejection}
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#B22234] hover:bg-[#8B0000] dark:bg-[#C52233] dark:hover:bg-[#B22234] text-white text-xs sm:text-sm font-semibold transition-colors shadow-xs"
+            >
+              <Home className="w-4 h-4" />
+              <span>Kembali ke Beranda</span>
+            </Link>
+          </div>
         </div>
-        <button
-          type="button"
-          onClick={clearClosedRejection}
-          aria-label="Tutup pesan"
-          className="p-1 -m-1 rounded-md hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer"
-        >
-          <X className="w-4 h-4" />
-        </button>
-      </div>
+      </Container>
     </div>
   );
 };
